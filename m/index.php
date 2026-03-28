@@ -1,40 +1,16 @@
 <?php
-if(!file_exists(dirname(__FILE__).'/../data/common.inc.php'))
-{
-    header('Location:install/index.php');
-    exit();
-}
-//×Ô¶¯Éú³ÉHTML°æ
-if(isset($_GET['upcache']) || !file_exists('index.html'))
-{
-    require_once (dirname(__FILE__) . "/../include/common.inc.php");
-    require_once DEDEINC."/arc.partview.class.php";
-    $GLOBALS['_arclistEnv'] = 'index';
-    $row = $dsql->GetOne("Select * From `#@__homepageset`");
-    $row['templet'] = MfTemplet($row['templet']);
-    
-    $pv = new PartView();
-    $row['templet'] =str_replace('.htm','_m.htm',$row['templet']);
-    if ( !file_exists($cfg_basedir . $cfg_templets_dir . "/" . $row['templet']) )
-    {
-        echo "Ä£°åÎÄ¼þ²»´æÔÚ£¬ÎÞ·¨½âÎöÎÄµµ£¡";
-        exit();
-    }
-    $pv->SetTemplet($cfg_basedir . $cfg_templets_dir . "/" . $row['templet']);
-    $row['showmod'] = isset($row['showmod'])? $row['showmod'] : 0;
-    if ($row['showmod'] == 1)
-    {
-        $pv->SaveToHtml(dirname(__FILE__).'/index.html');
-        include(dirname(__FILE__).'/index.html');
-        exit();
-    } else { 
-        $pv->Display();
-        exit();
-    }
-}
-else
-{
-    header('HTTP/1.1 301 Moved Permanently');
-    header('Location:index.html');
-}
+/**
+ * HongRunç½‘ç«™ç§»åŠ¨ç‰ˆé¦–é¡µ
+ * å®‰å…¨ä¿®å¤ç‰ˆ - ç§»é™¤DedeCMSä¾èµ–
+ */
+
+// å®šä¹‰å®‰å…¨å¸¸é‡
+define('IN_HONGRUN', true);
+
+// å¼•å…¥å®‰å…¨é˜²æŠ¤æ¨¡å—
+require_once dirname(__FILE__) . '/../security.php';
+
+// å®‰å…¨é‡å®šå‘åˆ°PCç‰ˆé¦–é¡µ
+log_security_event('Mobile homepage accessed, redirecting to main homepage', 'info');
+safe_redirect('/index.html');
 ?>
