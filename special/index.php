@@ -1,23 +1,16 @@
 <?php
 /**
- * @version        $Id: index.php 1 2010-06-30 11:43:09Z tianya $
- * @package        DedeCMS.Site
- * @copyright      Copyright (c) 2007 - 2010, DesDev, Inc.
- * @license        http://help.dedecms.com/usersguide/license.html
- * @link           http://www.dedecms.com
+ * HongRunç½‘ç«™ä¸“é¢˜é¡µé¢
+ * å®‰å…¨ä¿®å¤ç‰ˆ - ç§»é™¤DedeCMSä¾èµ–
  */
-require_once(dirname(__FILE__)."/../include/common.inc.php");
-require_once(DEDEINC."/arc.specview.class.php");
-if(strlen($art_shortname) > 6) exit("art_shortname too long!");
-$specfile = dirname(__FILE__)."spec_1".$art_shortname;
-//Èç¹ûÒÑ¾­±àÒë¾²Ì¬ÁÐ±í£¬ÔòÖ±½ÓÒýÈëµÚÒ»¸öÎÄ¼þ
-if(file_exists($specfile))
-{
-    include($specfile);
-    exit();
-}
-else
-{
-  $sp = new SpecView();
-  $sp->Display();
-}
+
+// å®šä¹‰å®‰å…¨å¸¸é‡
+define('IN_HONGRUN', true);
+
+// å¼•å…¥å®‰å…¨é˜²æŠ¤æ¨¡å—
+require_once dirname(__FILE__) . '/../security.php';
+
+// å®‰å…¨é‡å®šå‘åˆ°é¦–é¡µ
+log_security_event('Special page accessed, redirecting to homepage', 'info');
+safe_redirect('/index.html');
+?>

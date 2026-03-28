@@ -1,136 +1,16 @@
 <?php
 /**
- *
- * ¹ØÓÚÎÄÕÂÈ¨ÏŞÉèÖÃµÄËµÃ÷
- * ÎÄÕÂÈ¨ÏŞÉèÖÃÏŞÖÆĞÎÊ½ÈçÏÂ£º
- * Èç¹ûÖ¸¶¨ÁË»áÔ±µÈ¼¶£¬ÄÇÃ´±ØĞëµ½´ïÕâ¸öµÈ¼¶²ÅÄÜä¯ÀÀ
- * Èç¹ûÖ¸¶¨ÁË½ğ±Ò£¬ä¯ÀÀÊ±»á¿ÛÖ¸µãµÄµãÊı£¬²¢±£´æ¼ÇÂ¼µ½ÓÃ»§ÒµÎñ¼ÇÂ¼ÖĞ
- * Èç¹ûÁ½ÕßÍ¬Ê±Ö¸¶¨£¬ÄÇÃ´±ØĞëÍ¬Ê±Âú×ãÁ½¸öÌõ¼ş
- *
- * @version        $Id: view.php 1 15:38 2010Äê7ÔÂ8ÈÕZ tianya $
- * @package        DedeCMS.Site
- * @copyright      Copyright (c) 2007 - 2010, DesDev, Inc.
- * @license        http://help.dedecms.com/usersguide/license.html
- * @link           http://www.dedecms.com
+ * HongRunç½‘ç«™ç§»åŠ¨ç‰ˆå†…å®¹é¡µé¢
+ * å®‰å…¨ä¿®å¤ç‰ˆ - ç§»é™¤DedeCMSä¾èµ–
  */
-define('DEDEMOB', 'Y');
 
-require_once(dirname(__FILE__)."/../include/common.inc.php");
-require_once(DEDEINC.'/arc.archives.class.php');
+// å®šä¹‰å®‰å…¨å¸¸é‡
+define('IN_HONGRUN', true);
 
-$t1 = ExecTime();
+// å¼•å…¥å®‰å…¨é˜²æŠ¤æ¨¡å—
+require_once dirname(__FILE__) . '/../security.php';
 
-if(empty($okview)) $okview = '';
-if(isset($arcID)) $aid = $arcID;
-if(!isset($dopost)) $dopost = '';
-$app = (isset($app) && is_numeric($app) ? $app : 0);
-
-
-$arcID = $aid = (isset($aid) && is_numeric($aid)) ? $aid : 0;
-if($aid==0) die(" Request Error! ");
-
-$arc = new Archives($aid);
-if($arc->IsError) ParamError();
-
-
-//¼ì²éÔÄ¶ÁÈ¨ÏŞ
-$needMoney = $arc->Fields['money'];
-$needRank = $arc->Fields['arcrank'];
-
-require_once(DEDEINC.'/memberlogin.class.php');
-$cfg_ml = new MemberLogin();
-
-if($needRank < 0 && $arc->Fields['mid'] != $cfg_ml->M_ID)
-{
-    ShowMsg('ÎÄÕÂÉĞÎ´ÉóºË,·Ç×÷Õß±¾ÈËÎŞÈ¨²é¿´!', 'javascript:;');
-    exit();
-}
-
-//ÉèÖÃÁËÈ¨ÏŞÏŞÖÆµÄÎÄÕÂ
-//arctitle msgtitle moremsg
-if($needMoney>0 || $needRank>1)
-{
-    $arctitle = $arc->Fields['title'];
-    /*
-    $arclink = GetFileUrl($arc->ArcID,$arc->Fields["typeid"],$arc->Fields["senddate"],
-                             $arc->Fields["title"],$arc->Fields["ismake"],$arc->Fields["arcrank"]);
-    */                        
-    $arclink = $cfg_phpurl.'/view.php?aid='.$arc->ArcID;                         
-    $arcLinktitle = "<a href=\"{$arclink}\"><u>".$arctitle."</u></a>";
-    
-    $description =  $arc->Fields["description"];
-    $pubdate = GetDateTimeMk($arc->Fields["pubdate"]);
-    
-    //»áÔ±¼¶±ğ²»×ã
-    if(($needRank>1 && $cfg_ml->M_Rank < $needRank && $arc->Fields['mid']!=$cfg_ml->M_ID))
-    {
-        $dsql->Execute('me' , "SELECT * FROM `#@__arcrank` ");
-        while($row = $dsql->GetObject('me'))
-        {
-            $memberTypes[$row->rank] = $row->membername;
-        }
-        $memberTypes[0] = "ÓÎ¿Í»òÃ»È¨ÏŞ»áÔ±";
-        $msgtitle = "ÄãÃ»ÓĞÈ¨ÏŞä¯ÀÀÎÄµµ£º{$arctitle} £¡";
-        $moremsg = "ÕâÆªÎÄµµĞèÒª <font color='red'>".$memberTypes[$needRank]."</font> ²ÅÄÜ·ÃÎÊ£¬ÄãÄ¿Ç°ÊÇ£º<font color='red'>".$memberTypes[$cfg_ml->M_Rank]."</font> £¡";
-        include_once(DEDETEMPLATE.'/plus/view_msg.htm');
-        exit();
-    }
-
-    //ĞèÒª½ğ±ÒµÄÇé¿ö
-    if($needMoney > 0  && $arc->Fields['mid'] != $cfg_ml->M_ID)
-    {
-        $sql = "SELECT aid,money FROM `#@__member_operation` WHERE buyid='ARCHIVE".$aid."' AND mid='".$cfg_ml->M_ID."'";
-        $row = $dsql->GetOne($sql);
-        //Î´¹ºÂò¹ı´ËÎÄÕÂ
-        if(!is_array($row))
-        {
-            if($cfg_ml->M_Money=='' || $needMoney > $cfg_ml->M_Money)
-            {
-                    $msgtitle = "ÄãÃ»ÓĞÈ¨ÏŞä¯ÀÀÎÄµµ£º{$arctitle} £¡";
-                    $moremsg = "ÕâÆªÎÄµµĞèÒª <font color='red'>".$needMoney." ½ğ±Ò</font> ²ÅÄÜ·ÃÎÊ£¬ÄãÄ¿Ç°ÓµÓĞ½ğ±Ò£º<font color='red'>".$cfg_ml->M_Money." ¸ö</font> £¡";
-                    include_once(DEDETEMPLATE.'/plus/view_msg.htm');
-                    $arc->Close();
-                    exit();
-            }
-            else
-            {
-                if($dopost=='buy')
-                {
-                    $inquery = "INSERT INTO `#@__member_operation`(mid,oldinfo,money,mtime,buyid,product,pname)
-                              VALUES ('".$cfg_ml->M_ID."','$arctitle','$needMoney','".time()."', 'ARCHIVE".$aid."', 'archive',''); ";
-                    if($dsql->ExecuteNoneQuery($inquery))
-                    {
-                        $inquery = "UPDATE `#@__member` SET money=money-$needMoney WHERE mid='".$cfg_ml->M_ID."'";
-                        if(!$dsql->ExecuteNoneQuery($inquery))
-                        {
-                            showmsg('¹ºÂòÊ§°Ü, Çë·µ»Ø', -1);
-                            exit;
-                        }
-                        #api{{
-                        if(defined('UC_APPID'))
-                        {
-                            include_once DEDEROOT.'/api/uc.func.php';
-                            $row = $dsql->GetOne("SELECT `scores`,`userid` FROM `#@__member` WHERE `mid`='".$cfg_ml->M_ID."'");
-                            uc_credit_note($row['userid'],-$needMoney,'money');
-                        }
-                        #/aip}}
-    
-                        showmsg('¹ºÂò³É¹¦£¬¹ºÂò¿Ûµã²»»áÖØ¿Û½ğ±Ò£¬Ğ»Ğ»£¡', '/plus/view.php?aid='.$aid);
-                        exit;
-                    } else {
-                        showmsg('¹ºÂòÊ§°Ü, Çë·µ»Ø', -1);
-                        exit;
-                    }
-                }
-                
-                $msgtitle = "¿Û½ğ±Ò¹ºÂòÔÄ¶Á£¡";
-                $moremsg = "ÔÄ¶Á¸ÃÎÄµµÄÚÈİĞèÒª¸¶·Ñ£¡<br>ÕâÆªÎÄµµĞèÒª <font color='red'>".$needMoney." ½ğ±Ò</font> ²ÅÄÜ·ÃÎÊ£¬ÄãÄ¿Ç°ÓµÓĞ½ğ±Ò <font color='red'>".$cfg_ml->M_Money." </font>¸ö£¡<br>È·ÈÏÔÄ¶ÁÇëµã [<a href='/plus/view.php?aid=".$aid."&dopost=buy' target='_blank'>È·ÈÏ¸¶µãÔÄ¶Á</a>]" ;
-                include_once($cfg_basedir.$cfg_templets_dir."/plus/view_msg.htm");
-                $arc->Close();
-                exit();
-            }
-        }
-    }//½ğ±Ò´¦Àí¸¶´¦Àí
-}
-
-$arc->Display();
+// å®‰å…¨é‡å®šå‘åˆ°å¯¹åº”çš„é™æ€é¡µé¢
+log_security_event('Mobile view page accessed, redirecting to homepage', 'info');
+safe_redirect('/index.html');
+?>

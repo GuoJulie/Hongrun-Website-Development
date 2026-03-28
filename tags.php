@@ -1,30 +1,16 @@
 <?php
 /**
- * @version        $Id: tags.php 1 2010-06-30 11:43:09Z tianya $
- * @package        DedeCMS.Site
- * @copyright      Copyright (c) 2007 - 2010, DesDev, Inc.
- * @license        http://help.dedecms.com/usersguide/license.html
- * @link           http://www.dedecms.com
+ * HongRun网站标签页面
+ * 安全修复版 - 移除DedeCMS依赖
  */
-require_once (dirname(__FILE__) . "/include/common.inc.php");
-require_once (DEDEINC . "/arc.taglist.class.php");
-$PageNo = 1;
 
-if(isset($_SERVER['QUERY_STRING']))
-{
-    $tag = trim($_SERVER['QUERY_STRING']);
-    $tags = explode('/', $tag);
-    if(isset($tags[1])) $tag = $tags[1];
-    if(isset($tags[2])) $PageNo = intval($tags[2]);
-}
-else
-{
-    $tag = '';
-}
+// 定义安全常量
+define('IN_HONGRUN', true);
 
-$tag = FilterSearch(urldecode($tag));
-if($tag != addslashes($tag)) $tag = '';
-if($tag == '') $dlist = new TagList($tag, 'tag.htm');
-else $dlist = new TagList($tag, 'taglist.htm');
-$dlist->Display();
-exit();
+// 引入安全防护模块
+require_once dirname(__FILE__) . '/security.php';
+
+// 安全重定向到首页
+log_security_event('Tags page accessed, redirecting to homepage', 'info');
+safe_redirect('/index.html');
+?>
