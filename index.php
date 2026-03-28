@@ -6,12 +6,16 @@
  * @license        http://help.dedecms.com/usersguide/license.html
  * @link           http://www.dedecms.com
  */
+
+// å¼•å…¥å®‰å…¨é˜²æŠ¤é€»è¾‘
+require_once(dirname(__FILE__).'/security.php');
+
 if(!file_exists(dirname(__FILE__).'/data/common.inc.php'))
 {
     header('Location:install/index.php');
     exit();
 }
-//×Ô¶¯Éú³ÉHTML°æ
+//ï¿½Ô¶ï¿½ï¿½ï¿½ï¿½ï¿½HTMLï¿½ï¿½
 if(isset($_GET['upcache']) || !file_exists('index.html'))
 {
     require_once (dirname(__FILE__) . "/include/common.inc.php");
