@@ -1,1 +1,94 @@
-dir
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HongRun官方网站</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        .header {
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .nav {
+            background-color: #444;
+            color: white;
+            padding: 10px;
+            text-align: center;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .content {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+        }
+        .footer {
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        .search {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .search input {
+            padding: 10px;
+            width: 300px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .search button {
+            padding: 10px 20px;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .search button:hover {
+            background-color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>HongRun官方网站</h1>
+    </div>
+    <div class="nav">
+        <a href="index.html">首页</a>
+        <a href="About/index.html">关于我们</a>
+        <a href="Products/index.html">产品中心</a>
+        <a href="News/index.html">新闻中心</a>
+        <a href="Service/index.html">服务中心</a>
+        <a href="Contact/index.html">联系我们</a>
+    </div>
+    <div class="content">
+        <div class="search">
+            <form action="../dede/action_search.php" method="get">
+                <input type="text" name="keyword" placeholder="请输入搜索关键词" />
+                <button type="submit">搜索</button>
+            </form>
+        </div>
+        <h2>欢迎访问HongRun官方网站</h2>
+        <p>HongRun是一家专业的公司，致力于为客户提供高质量的产品和服务。我们拥有一支经验丰富的团队，不断创新，追求卓越。</p>
+        <p>网站已修复安全漏洞，防止跳转到博彩垃圾网站。</p>
+    </div>
+    <div class="footer">
+        <p>&copy; 2026 HongRun. All rights reserved.</p>
+    </div>
+</body>
+</html>
